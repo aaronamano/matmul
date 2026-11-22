@@ -7,7 +7,7 @@ using namespace std;
 // function prototypes
 vector<vector<int>> createMatrix(int &n, int &m);
 vector<vector<int>> createResult(int &rowA, int &colB);
-void matmul(int &rowA, int &colA, int &colB, const vector<vector<int>> &matrixA, const vector<vector<int>> &matrixB, vector<vector<int>> resultMatrix);
+void matmul(int &rowA, int &colA, int &colB, const vector<vector<int>> &matrixA, const vector<vector<int>> &matrixB, vector<vector<int>> &resultMatrix);
 
 int main()
 {
@@ -62,7 +62,8 @@ int main()
   return 0;
 }
 
-// after initializing row and col dimensions for matrix A and B, these will be passed by reference to the createMatrix function that construct matrix A and B
+// after initializing row and col dimensions for matrix A and B
+// these will be passed by reference to the createMatrix function that construct matrix A and B
 vector<vector<int>> createMatrix(int &n, int &m)
 {
   int value = 1;
@@ -73,14 +74,16 @@ vector<vector<int>> createMatrix(int &n, int &m)
     matrix.push_back({});
     for (int j = 0; j < m; j++)
     {
-      matrix[i].push_back(value++);
+      // push only values ranging from 0-9 for each cell to prevent integer overflow
+      matrix[i].push_back((value++ - 1) % 10);
     }
   }
 
   return matrix;
 }
 
-// after initializing row and col dimensions for matrix A and B, number of rows for A and number of columns for B will be passed by reference to createResult to build the result matrix
+// after initializing row and col dimensions for matrix A and B
+// the number of rows for A and number of columns for B will be passed by reference to createResult to build the result matrix
 vector<vector<int>> createResult(int &rowA, int &colB)
 {
   vector<vector<int>> result;
@@ -97,8 +100,8 @@ vector<vector<int>> createResult(int &rowA, int &colB)
   return result;
 }
 
-// after creating matrix A and B these will be passed by reference to matmul
-void matmul(int &rowA, int &colA, int &colB, const vector<vector<int>> &matrixA, const vector<vector<int>> &matrixB, vector<vector<int>> resultMatrix)
+// after creating matrix A, B, and result, these will be passed by reference to matmul
+void matmul(int &rowA, int &colA, int &colB, const vector<vector<int>> &matrixA, const vector<vector<int>> &matrixB, vector<vector<int>> &resultMatrix)
 {
   for (int i = 0; i < rowA; i++)
   {
