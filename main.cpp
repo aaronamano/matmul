@@ -5,9 +5,8 @@
 using namespace std;
 
 // function prototypes
-vector<vector<int>> createMatrix(int &n, int &m);
-vector<vector<int>> createResult(int &rowA, int &colB);
-void matmul(int &rowA, int &colA, int &colB, const vector<vector<int>> &matrixA, const vector<vector<int>> &matrixB, vector<vector<int>> &resultMatrix);
+vector<int> createMatrix(int &n, int &m);
+void matmul(int &rowA, int &colA, int &colB, const vector<int> &matrixA, const vector<int> &matrixB, vector<int> &resultMatrix);
 
 int main()
 {
@@ -33,9 +32,9 @@ int main()
   cin >> colB;
 
   // create matrices A, B, and result
-  const vector<vector<int>> matrixA = createMatrix(rowA, colA);
-  const vector<vector<int>> matrixB = createMatrix(rowB, colB);
-  vector<vector<int>> resultMatrix = createResult(rowA, colB);
+  const vector<int> matrixA = createMatrix(rowA, colA);
+  const vector<int> matrixB = createMatrix(rowB, colB);
+  vector<int> resultMatrix = vector<int>(rowA * colB, 0);
 
   // start recording time
   const auto start = chrono::steady_clock::now();
@@ -54,6 +53,18 @@ int main()
   // calculates GOP (giga operations per second)
   const double gops = seconds > 0.0 ? operations / seconds / 1e9 : 0.0;
 
+  /*
+  // print out results
+  for (int i = 0; i < rowA; i++)
+  {
+    for (int j = 0; j < colB; j++)
+    {
+      cout << resultMatrix[i * colB + j] << " ";
+    }
+    cout << "\n";
+  }
+  */
+
   cout << endl;
   // print out ms (this is converted from s to ms) and throughput
   cout << fixed << setprecision(3) << "\nCompute time: " << seconds * 1000.0 << " ms\n"
@@ -64,55 +75,31 @@ int main()
 
 // after initializing row and col dimensions for matrix A and B
 // these will be passed by reference to the createMatrix function that construct matrix A and B
-vector<vector<int>> createMatrix(int &n, int &m)
+vector<int> createMatrix(int &n, int &m)
 {
-  int value = 1;
-  vector<vector<int>> matrix;
+  vector<int> matrix(n * m);
 
-  for (int i = 0; i < n; i++)
+  for (int value = 0; value < n * m; value++)
   {
-    matrix.push_back({});
-    for (int j = 0; j < m; j++)
-    {
-      // push only values ranging from 0-9 for each cell to prevent integer overflow
-      matrix[i].push_back((value++ - 1) % 10);
-    }
+    // fills in values ranging only from 0-9
+    matrix[value] = value % 10;
   }
 
   return matrix;
 }
 
-// after initializing row and col dimensions for matrix A and B
-// the number of rows for A and number of columns for B will be passed by reference to createResult to build the result matrix
-vector<vector<int>> createResult(int &rowA, int &colB)
-{
-  vector<vector<int>> result;
-
-  for (int i = 0; i < rowA; i++)
-  {
-    result.push_back({});
-    for (int j = 0; j < colB; j++)
-    {
-      result[i].push_back(0);
-    }
-  }
-
-  return result;
-}
-
 // after creating matrix A, B, and result, these will be passed by reference to matmul
-void matmul(int &rowA, int &colA, int &colB, const vector<vector<int>> &matrixA, const vector<vector<int>> &matrixB, vector<vector<int>> &resultMatrix)
+void matmul(int &rowA, int &colA, int &colB, const vector<int> &matrixA, const vector<int> &matrixB, vector<int> &resultMatrix)
 {
   for (int i = 0; i < rowA; i++)
   {
-    cout << "\n";
-    for (int j = 0; j < colB; j++)
+    for (int k = 0; k < colA; k++)
     {
-      for (int k = 0; k < colA; k++)
+      int temp = matrixA[i * colA + k];
+      for (int j = 0; j < colB; j++)
       {
-        resultMatrix[i][j] += matrixA[i][k] * matrixB[k][j];
+        resultMatrix[i * colB + j] += temp * matrixB[k * colB + j];
       }
-      cout << resultMatrix[i][j] << " ";
     }
   }
 }

@@ -44,9 +44,14 @@ Test | Purpose | A dimensions | B dimensions |
 | E | Large workload | 1024 × 1024 | 1024 × 1024 |
 | F | Rectangular case | 256 × 1024 | 1024 × 128 |
 | G | Uneven dimensions for future tiling | 511 × 513 | 513 × 509 |
-| H | Large matrix 1 | 3072 x 3072 | 3072 x 3072 |
-| I | Large matrix 2 | 4096 x 4096 | 4096 x 4096 |
-| J | Large matrix 3 | 6144 x 6144 | 6144 x 6144 |
+| H | Large matrix 1 | 2048 x 2048 | 2048 x 2048 |
+| I | Large matrix 2 | 3072 x 3072 | 3072 x 3072 |
+| J | Large matrix 3 | 4096 x 4096 | 4096 x 4096 |
+
+## Calculations
+**Equations:**
+- *Speedup = baseline time / optimized time*
+- *Time reduction (%) = (1 − optimized time / baseline time) × 100*
 
 ## Test Results (Baseline)
 - i→j→k loop
@@ -54,10 +59,30 @@ Test | Purpose | A dimensions | B dimensions |
 
 Test | Compute time (ms) | Throughput (GOP/s)
 |---|---|---|
+| A | 0.001 | 0.052 |
+| B | 4.972 | 0.105 |
+| C | 140.346 | 0.239 |
+| D | 1099.662 | 0.244 |
+| E | 9173.598 | 0.234 |
+| F | 273.940 | 0.245 |
+| G | 1090.925 | 0.245 |
+| H | 86510.474 | 0.199 |
+| I | 465155.317 | 0.125 |
+| J | 1290300.606 | 0.107 |
 
 ## Test Results (Optimized)
 - i→k→j loop
-- flattened, 1D vectors
+- flattened to 1D vectors
 
-Test | Compute time (ms) | Throughput (GOP/s)
-|---|---|---|
+Test | Compute time (ms) | Throughput (GOP/s) | Speedup | Compute time reduction |
+|---|---|---|---|---|
+| A | 0.001 | 0.052 | Relatively same | No significant change |
+| B | 2.920 | 0.180 | 1.7x | 41.27% |
+| C | 94.365 | 0.356 | 1.49x | 32.76% |
+| D | 672.164 | 0.399 | 1.64x | 38.87% |
+| E | 5265.296 | 0.408 | 1.74x | 42.60% |
+| F | 172.456 | 0.389 | 1.59x | 37.05% |
+| G | 675.246 | 0.395 | 1.62x | 38.10% |
+| H | 41983.746 | 0.409 | 2.06x | 51.47% |
+| I | 140689.965 | 0.412 | 3.31x | 69.75%
+| J | 333639.537 | 0.412 | 3.87x | 74.14%
