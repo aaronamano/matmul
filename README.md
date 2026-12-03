@@ -70,13 +70,13 @@ Test | Compute time (ms) | Throughput (GOP/s)
 | I | 465155.317 | 0.125 |
 | J | 1290300.606 | 0.107 |
 
-## Test Results (Optimized)
+## Test Results (Optimized v1)
 - i→k→j loop
 - flattened to 1D vectors
 
 Test | Compute time (ms) | Throughput (GOP/s) | Speedup | Compute time reduction |
 |---|---|---|---|---|
-| A | 0.001 | 0.052 | Relatively same | No significant change |
+| A | 0.001 | 0.052 | N/A | N/A |
 | B | 2.920 | 0.180 | 1.7x | 41.27% |
 | C | 94.365 | 0.356 | 1.49x | 32.76% |
 | D | 672.164 | 0.399 | 1.64x | 38.87% |
@@ -84,5 +84,30 @@ Test | Compute time (ms) | Throughput (GOP/s) | Speedup | Compute time reduction
 | F | 172.456 | 0.389 | 1.59x | 37.05% |
 | G | 675.246 | 0.395 | 1.62x | 38.10% |
 | H | 41983.746 | 0.409 | 2.06x | 51.47% |
-| I | 140689.965 | 0.412 | 3.31x | 69.75%
-| J | 333639.537 | 0.412 | 3.87x | 74.14%
+| I | 140689.965 | 0.412 | 3.31x | 69.75% |
+| J | 333639.537 | 0.412 | 3.87x | 74.14% |
+
+## Test Results (Optimized v2)
+- built upon Optimized v1
+- SIMD (single instruction multiple data)
+- tiling
+
+Compile the program using:
+```bash
+c++ -std=c++17 -O3 -march=native \
+  -Rpass=loop-vectorize -Rpass-missed=loop-vectorize \
+  main.cpp -o main
+```
+
+Test | Compute time (ms) | Throughput (GOP/s) | Speedup | Compute time reduction | Speedup (comparison to Optimized v1) | Compute time reduction (comparison to Optimized v1) |
+|---|---|---|---|---|---|---|
+| A | 0.001 | 0.036 | N/A | N/A | N/A | N/A |
+| B | 0.057 | 9.138 | 87.23x | 98.85% | 51.23x | 98.05% |
+| C | 4.903 | 6.843 | 28.62x | 96.51% | 19.25x | 94.80% |
+| D | 30.749 | 8.730 | 35.76x | 97.20% | 21.86x | 95.43% |
+| E | 277.333 | 9.446 | 33.08x | 96.98% | 18.99x | 94.73% |
+| F | 8.197 | 8.187 | 33.42x | 97.01% | 21.04x | 95.25% |
+| G | 33.998 | 7.849 | 32.09x | 96.88% | 19.86x | 94.97% |
+| H | 2192.809 | 7.835 | 39.45x | 97.47% | 19.15x | 94.78% |
+| I | 5850.149 | 9.911 | 79.51x | 98.74% | 24.05x | 95.84% |
+| J | 18626.936 | 7.379 | 69.27x | 98.56% | 17.91x | 94.42% |

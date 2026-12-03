@@ -91,14 +91,47 @@ vector<int> createMatrix(int &n, int &m)
 // after creating matrix A, B, and result, these will be passed by reference to matmul
 void matmul(int &rowA, int &colA, int &colB, const vector<int> &matrixA, const vector<int> &matrixB, vector<int> &resultMatrix)
 {
-  for (int i = 0; i < rowA; i++)
+  // define how many tiles you want to split into
+  constexpr int tileSize = 32;
+
+  for (int ii = 0; ii < rowA; ii += tileSize)
   {
-    for (int k = 0; k < colA; k++)
+    // iEnd limits the rows of A and C
+    // use min() to keep the tile inside the matrix and avoid out of bounds
+    const int iEnd = min(ii + tileSize, rowA);
+
+    for (int jj = 0; jj < colB; jj += tileSize)
     {
-      int temp = matrixA[i * colA + k];
-      for (int j = 0; j < colB; j++)
+      // jEnd limits the columns of B and C
+      // use min() to keep the tile inside the matrix and avoid out of bounds
+      const int jEnd = min(jj + tileSize, colB);
+
+      for (int kk = 0; kk < colA; kk += tileSize)
       {
-        resultMatrix[i * colB + j] += temp * matrixB[k * colB + j];
+        // kEnd limits the shared dimension: columns of A and rows of B
+        // use min() to keep the tile inside the matrix and avoid out of bounds
+        const int kEnd = min(kk + tileSize, colA);
+
+        // update one tile of C using tiles of A and B
+        for (int i = ii; i < iEnd; ++i)
+        {
+          // selects a result row
+          int *cRow = resultMatrix.data() + i * colB;
+
+          for (int k = kk; k < kEnd; ++k)
+          {
+            // selects a value of A and the corresponding row of B
+            const int a = matrixA[i * colA + k];         // holds the value of A[i,k];
+            const int *bRow = matrixB.data() + k * colB; // points to row k of B. That single value of A will multiply several values across this row of B
+
+            // contiguous accesses allow SIMD vectorization
+            for (int j = jj; j < jEnd; ++j)
+            {
+              // updates neighboring result calls
+              cRow[j] += a * bRow[j]; // equivalent to C[i,j] += A[i,k] * B[k,j]
+            }
+          }
+        }
       }
     }
   }
