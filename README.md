@@ -2,7 +2,7 @@
 Matrix multiplication in C++ not entirely vibecoded by AI. This multiplies two matrices A and B then returns a result.
 
 # What it does
-The user enters 4 numbers: number of rows for matrix A, number of columns for matrix A, number of rows for matrix B, number of columns for matrix B. The program creates matrices A and B based on the dimensions the user inputs and a result matrix filled with 0s as placeholders. Then the program takes those matrices, A and B, performs matrix multiplication and fills in the cells for the result matrix.
+The user enters 4 numbers: number of rows for matrix A, number of columns for matrix A, number of rows for matrix B, number of columns for matrix B. The program creates matrices A and B based on the dimensions the user inputs. Each cell in matrices A and B is filled with values ranging from 0-9 to prevent integer overflow. A result matrix filled with 0s as placeholders. Then the program takes those matrices, A and B, performs matrix multiplication and fills in the cells for the result matrix.
 
 The program prints out the result of each cell performed by matmul and overall prints the output as a matrix like shape.
 
@@ -111,3 +111,29 @@ Test | Compute time (ms) | Throughput (GOP/s) | Speedup | Compute time reduction
 | H | 2192.809 | 7.835 | 39.45x | 97.47% | 19.15x | 94.78% |
 | I | 5850.149 | 9.911 | 79.51x | 98.74% | 24.05x | 95.84% |
 | J | 18626.936 | 7.379 | 69.27x | 98.56% | 17.91x | 94.42% |
+
+## Test results (Optimized v3)
+- built upon Optimized v1 and v2
+- multithreading
+
+Compile the program using:
+```bash
+c++ -std=c++17 -O3 -march=native -pthread \
+  -Rpass=loop-vectorize -Rpass-missed=loop-vectorize \
+  main.cpp -o main
+```
+
+Test | Compute time (ms) | Throughput (GOP/s) | Speedup | Compute time reduction | Speedup (comparison to Optimized v1) | Compute time reduction (comparison to Optimized v1) | Speedup (comparison to Optimized v2) | Compute time reduction (comparison to Optimized v2) |
+|---|---|---|---|---|---|---|---|---|
+| A | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A |
+| B | N/A | N/A | N/A | N/A | N/A | N/A | N/A | N/A |
+| C | 1.685 | 19.908 | 83.29x | 98.80% | 56.00x | 98.21% | 2.91x | 65.63% |
+| D | 13.834 | 19.405 | 79.49x | 98.74% | 48.59x | 97.94% | 2.22x | 55.01% |
+| E | 52.392 | 40.989 | 175.10x | 99.43% | 100.50x | 99.00% | 5.29x | 81.11% |
+| F | 3.172 | 21.155 | 86.36x | 98.84% | 54.37x | 98.16% | 2.58x | 61.30% |
+| G | 10.880 | 24.528 | 100.27x | 99.00% | 62.06x | 98.39% | 3.12x | 68.00% |
+| H | 580.474 | 29.596 | 149.03x | 99.33% | 72.33x | 98.62% | 3.78x | 73.53% |
+| I | 1646.270 | 35.220 | 282.55x | 99.65% | 85.46x | 98.83% | 3.55x | 71.86% |
+| J | 5472.832 | 25.113 | 235.76x | 99.58% | 60.96x | 98.36% | 3.40x | 70.62% |
+
+*Test A and B are omitted because the matrices are small. Optimized v3 works on larger matrices and is better for seeing significant changes compared to smaller matrices*
