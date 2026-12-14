@@ -1,3 +1,5 @@
+[![CodSpeed](https://img.shields.io/endpoint?url=https://codspeed.io/badge.json)](https://app.codspeed.io/aaronamano/matmul?utm_source=badge)
+
 # About
 Matrix multiplication in C++ not entirely vibecoded by AI. This multiplies two matrices A and B then returns a result.
 
@@ -11,6 +13,17 @@ The program prints out the result of each cell performed by matmul and overall p
 make main
 ./main
 ```
+
+# Benchmarks
+The `matmul` function is benchmarked with [CodSpeed](https://codspeed.io) on every pull request and every push to `main` (see `.github/workflows/codspeed.yml`). The benchmarks live in `benches/bench_matmul.cpp` and use Google Benchmark through CodSpeed's compatibility layer. They cover test cases B, C, D, F and G below.
+
+Run them locally with CMake:
+```bash
+cmake -B build -DCODSPEED_MODE=simulation
+cmake --build build --target bench_matmul -j
+codspeed run -m simulation -- ./build/bench_matmul
+```
+Leave out `-DCODSPEED_MODE=simulation` and run `./build/bench_matmul` directly to get regular Google Benchmark timings.
 
 # What the program prints out
 **sample input:**
